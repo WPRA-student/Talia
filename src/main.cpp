@@ -75,18 +75,40 @@ void autonomous() {}
  */
 void opcontrol() {
 	pros::Controller master(pros::E_CONTROLLER_MASTER);
-	pros::MotorGroup left_mg({5});    // Creates a motor group with forwards ports 1 & 3 and reversed port 2
-	pros::MotorGroup right_mg({-6});
-	pros::MotorGroup arm_mg({11});  // Creates a motor group with forwards port 5 and reversed ports 4 & 6
-	pros::MotorGroup roller_mg({-10});
+	pros::MotorGroup left_mg({-10});    // Creates a motor group with forwards ports 1 & 3 and reversed port 2
+	pros::MotorGroup right_mg({2});  // Creates a motor group with forwards port 5 and reversed ports 4 & 6
+	pros::MotorGroup arm_mg({15});
+	pros::MotorGroup roller_mg({11});
 
 	while (true) {
-		int dir=master.get_analog(ANALOG_LEFT_Y);
-		int turn=master.get_analog(ANALOG_RIGHT_X);
-		left_mg.move(dir+turn);
-		right_mg.move(dir-turn);
 		
-		
+		// Arcade control scheme
+		double dir = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
+		double turn = master.get_analog(ANALOG_RIGHT_X);  // Gets the turn left/right from right joystick
+		left_mg.move(dir - turn*0.75);                      // Sets left motor voltage
+		right_mg.move(dir + turn*0.75);                     // Sets right motor voltage
+
+		if (master.get_digital(DIGITAL_UP)){
+			arm_mg.move(74);
+		} else if (master.get_digital(DIGITAL_DOWN)){
+			arm_mg.move(-74);
+		} else{
+			arm_mg.move(10);
+		}
+
+		if (master.get_digital(DIGITAL_X)){
+			roller_mg.move(100);
+		} else if (master.get_digital(DIGITAL_B)){
+			roller_mg.move(-100);
+		} else{
+			roller_mg.move(0);
+		}
+
+
+
+
+
+
 		pros::delay(20);                               // Run for 20 ms then update
 	}
 }
